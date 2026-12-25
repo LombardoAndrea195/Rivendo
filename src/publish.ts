@@ -1,7 +1,5 @@
 const photoBlob = async (dataUrl: string) => (await fetch(dataUrl)).blob()
 
-export const VINTED_SELL_URL = 'https://www.vinted.it/items/new'
-
 const slug = (s: string) =>
   s
     .toLowerCase()
@@ -31,7 +29,7 @@ export async function downloadPhotos(photos: string[], title: string) {
 }
 
 export function canShareFiles() {
-  if (!navigator.canShare || !/Android|iPhone|iPad/i.test(navigator.userAgent)) return false
+  if (!navigator.canShare) return false
   try {
     return navigator.canShare({ files: [new File([new Uint8Array(1)], 'x.jpg', { type: 'image/jpeg' })] })
   } catch {
@@ -39,11 +37,14 @@ export function canShareFiles() {
   }
 }
 
-export async function sharePhotos(photos: string[], title: string, text: string) {
+// Solo i file: con un testo allegato alcune app, Vinted compresa, ignorano le immagini.
+export async function sharePhotos(photos: string[], title: string) {
   try {
-    await navigator.share({ files: await photoFiles(photos, title), title, text })
+    await navigator.share({ files: await photoFiles(photos, title) })
+    return true
   } catch (e) {
-    if (!(e instanceof DOMException && e.name === 'AbortError')) throw e
+    if (e instanceof DOMException && e.name === 'AbortError') return false
+    throw e
   }
 }
 

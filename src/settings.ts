@@ -12,33 +12,60 @@ export interface Settings {
 }
 
 export const DEFAULT_MODELS: Record<AiProvider, string> = {
-  gemini: 'gemini-3.6-flash',
-  openai: 'gpt-5-mini',
+  gemini: 'gemini-helium',
+  openai: 'gpt-6-luna',
 }
 
 export interface ModelOption {
   id: string
   label: string
   note: string
+  free: boolean
 }
 
-// Modelli che leggono le immagini, verificati sulle pagine ufficiali il 14 ottobre 2026.
+// Modelli che leggono le immagini, verificati sulle pagine ufficiali di prezzi e modelli il 26 dicembre 2026.
+// Nel piano gratuito di Google ogni modello ha un proprio limite giornaliero: quando uno si esaurisce,
+// Rivendo passa da solo al successivo gratuito (vedi GEMINI_FREE_CHAIN in ai.ts).
 export const MODEL_OPTIONS: Record<AiProvider, ModelOption[]> = {
   gemini: [
-    { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', note: 'Consigliato: veloce e preciso' },
-    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', note: 'Il più recente' },
-    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', note: 'Il più economico, più margine nel piano gratuito' },
-    { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro', note: 'Qualità massima, più lento (anteprima)' },
+    { id: 'gemini-helium', label: 'Gemini Helium', note: 'Gratis · il più recente e preciso, poche analisi al giorno', free: true },
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', note: 'Gratis · il più generoso: centinaia di analisi al giorno', free: true },
+    { id: 'gemini-4-hydrogen', label: 'Gemini Hydrogen', note: 'Gratis · molto preciso, poche analisi al giorno', free: true },
+    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', note: 'Gratis · poche analisi al giorno', free: true },
+    { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite', note: 'Gratis · veloce, molte analisi al giorno', free: true },
+    { id: 'gemini-4-neon', label: 'Gemini Neon', note: 'A pagamento · non incluso nel piano gratuito', free: false },
   ],
   openai: [
-    { id: 'gpt-5-mini', label: 'GPT-5 mini', note: 'Consigliato: buon rapporto qualità/prezzo' },
-    { id: 'gpt-5-nano', label: 'GPT-5 nano', note: 'Il più economico' },
-    { id: 'gpt-5.4-mini', label: 'GPT-5.4 mini', note: 'Più preciso, costa circa il triplo' },
-    { id: 'gpt-5.5', label: 'GPT-5.5', note: 'Qualità massima, il più costoso' },
+    { id: 'gpt-6-luna', label: 'GPT-6 Luna', note: 'Consigliato: il più economico', free: false },
+    { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', note: 'Più preciso, costa circa 10 volte Luna', free: false },
+    { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', note: 'Qualità alta, il più costoso tra questi', free: false },
   ],
 }
 
-const NOT_FOR_LISTINGS = /tts|audio|realtime|live|image|embed|transcribe|search|codex|cyber|translate|omni|veo|lyria|imagen|aqa|research|antigravity|robotics|computer|moderation|dall-e|whisper|sora/
+// Modelli di testo e immagini indicati "Free of charge" nel piano gratuito dell'API Gemini.
+const GEMINI_FREE = new Set([
+  'gemini-helium',
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3-flash-preview',
+  'gemini-2.5-flash-lite',
+])
+
+export function isFreeModel(provider: AiProvider, id: string) {
+  return provider === 'gemini' && (GEMINI_FREE.has(id) || id.startsWith('gemma-4'))
+}
+
+// Modelli spenti dai fornitori: una chiave ricordata con uno di questi passa al modello predefinito.
+const RETIRED = new Set(['gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'gpt-5-pro', 'o3', 'o3-pro', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-3-pro-preview', 'gemini-3.1-flash-lite-preview'])
+
+export function currentModel(provider: AiProvider, model?: string) {
+  return model && !RETIRED.has(model) ? model : DEFAULT_MODELS[provider]
+}
+
+const NOT_FOR_LISTINGS = /tts|audio|realtime|live|image|embed|transcribe|search|codex|cyber|translate|omni|veo|lyria|imagen|aqa|research|antigravity|robotics|computer|moderation|dall-e|whisper|sora|banana|decision|genie|rosalind/
 
 // Elenca i modelli disponibili per la chiave dell'utente, escludendo quelli che non servono a scrivere testi.
 export async function fetchModels(provider: AiProvider, apiKey: string): Promise<string[]> {
@@ -49,7 +76,7 @@ export async function fetchModels(provider: AiProvider, apiKey: string): Promise
     return (json.models ?? [])
       .filter((m) => m.supportedGenerationMethods?.includes('generateContent'))
       .map((m) => m.name.replace(/^models\//, ''))
-      .filter((id) => id.startsWith('gemini') && !NOT_FOR_LISTINGS.test(id))
+      .filter((id) => (id.startsWith('gemini') || id.startsWith('gemma-4')) && !NOT_FOR_LISTINGS.test(id))
       .sort()
       .reverse()
   }

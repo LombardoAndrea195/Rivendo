@@ -1479,24 +1479,94 @@ textarea.input {
   margin-top: 0.2rem;
 }
 
-.steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.stack-sm {
+  display: grid;
+  gap: 0.75rem;
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+.handoff {
   display: grid;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
 
-.step {
+.handoff-step {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.75rem 0.85rem;
+  padding: 0.85rem;
 }
 
-.step+.step {
+.handoff-step+.handoff-step {
   border-top: 1px solid var(--line);
+}
+
+.handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.handoff-actions .btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+
+.copy-grid {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.copy-chip {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+}
+
+.copy-chip:active {
+  transform: scale(0.98);
+}
+
+.copy-chip.is-copied {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.copy-chip-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.copy-chip-state {
+  color: var(--accent);
+}
+
+.copy-chip-value {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
 }
 
 .step-n {
@@ -1530,14 +1600,6 @@ textarea.input {
   .vinted-publish {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .step {
-    flex-wrap: wrap;
-  }
-
-  .step>.btn {
-    margin-left: calc(26px + 0.75rem);
   }
 }
 

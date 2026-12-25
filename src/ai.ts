@@ -54,7 +54,28 @@ class AiError extends Error {
 const RETRYABLE = new Set([429, 500, 502, 503, 504])
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-export const GEMINI_FALLBACKS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest']
+// Nel piano gratuito ogni modello ha una sua quota: se uno si esaurisce si passa al successivo.
+export const GEMINI_FREE_CHAIN = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
+const OPENAI_FALLBACKS = ['gpt-6-luna']
+
+// Modelli con quota esaurita, fino a quando: restano solo in memoria nella pagina.
+const exhausted = new Map<string, number>()
+
+// Le quote giornaliere di Google si azzerano a mezzanotte del Pacifico.
+function nextPacificMidnight() {
+  const now = new Date()
+  const pacific = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }))
+  const offset = now.getTime() - pacific.getTime()
+  const midnight = new Date(pacific)
+  midnight.setHours(24, 0, 0, 0)
+  return midnight.getTime() + offset
+}
+
+function quotaPause(message: string) {
+  if (/limit:\s*0\b/i.test(message)) return Date.now() + 24 * 60 * 60 * 1000
+  if (/per\s*day|perday|daily/i.test(message)) return nextPacificMidnight()
+  return Date.now() + 60 * 1000
+}
 
 async function callGemini(s: Settings, model: string, text: string, photos: string[]) {
   const res = await fetch(
@@ -111,7 +132,11 @@ function friendly(e: unknown) {
   if (!(e instanceof AiError)) return e instanceof Error ? e : new Error(String(e))
   if (e.status === 400 && /api key/i.test(e.message)) return new Error('Chiave API non valida: controllala qui sopra.')
   if (e.status === 401 || e.status === 403) return new Error('Chiave API non valida o senza permessi: controllala qui sopra.')
-  if (e.status === 429) return new Error('Hai superato il limite di richieste del piano gratuito. Aspetta un minuto e riprova.')
+  if (e.status === 404) return new Error('Il modello scelto non è più disponibile: scegline un altro qui sopra.')
+  if (e.status === 429 && /insufficient_quota|billing|credit/i.test(e.message))
+    return new Error('Credito esaurito sull’account del fornitore: ricaricalo oppure usa Google Gemini, che ha un piano gratuito.')
+  if (e.status === 429)
+    return new Error('Hai esaurito per ora le analisi gratuite di tutti i modelli. Riprova tra un minuto; le quote giornaliere si azzerano alle 9:00 (ora italiana).')
   if (RETRYABLE.has(e.status)) return new Error('I server dell’AI sono sovraccarichi in questo momento. Riprova tra qualche minuto.')
   return new Error(e.message)
 }
@@ -122,11 +147,13 @@ export async function analyzeItem(s: Settings, item: Item, onStatus?: (msg: stri
   const text = PROMPT + contextFor(item)
   const photos = item.photos.slice(0, 4)
   const call = s.provider === 'gemini' ? callGemini : callOpenAI
-  const models = s.provider === 'gemini' ? [...new Set([s.model, ...GEMINI_FALLBACKS])] : [s.model]
+  const chain = [...new Set([s.model, ...(s.provider === 'gemini' ? GEMINI_FREE_CHAIN : OPENAI_FALLBACKS)])]
+  const available = chain.filter((m) => (exhausted.get(m) ?? 0) <= Date.now())
+  const models = available.length ? available : chain
 
   let lastError: unknown
   for (const [i, model] of models.entries()) {
-    if (i > 0) onStatus?.(`Modello occupato, provo con ${model}…`)
+    if (i > 0) onStatus?.(`Passo a ${model}…`)
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const raw = await call(s, model, text, photos)
@@ -137,6 +164,12 @@ export async function analyzeItem(s: Settings, item: Item, onStatus?: (msg: stri
         lastError = e
         const status = e instanceof AiError ? e.status : 0
         if (status === 404) break
+        if (status === 429) {
+          // Quota del modello esaurita (o modello non incluso nel piano): inutile riprovare lo stesso.
+          exhausted.set(model, quotaPause((e as AiError).message))
+          onStatus?.(`Limite gratuito di ${model} raggiunto…`)
+          break
+        }
         if (!RETRYABLE.has(status)) throw friendly(e)
         if (attempt === 0) {
           onStatus?.(`Server occupato, riprovo…`)

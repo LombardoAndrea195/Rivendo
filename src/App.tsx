@@ -3,10 +3,14 @@ import AdSlot from './components/AdSlot'
 import Generator from './components/Generator'
 import PublicPage from './components/PublicPage'
 import { AiKeyPanel } from './components/SettingsPanel'
-import { DEFAULT_MODELS, DEFAULT_SETTINGS, rememberedKey, rememberKey, type Settings } from './settings'
-import { newItem } from './types'
+import { fileToResizedDataUrl } from './image'
+import { clearMobileDraft, loadMobileDraft, saveMobileDraft, takeSharedPhotos } from './mobile'
+import { DEFAULT_SETTINGS, currentModel, rememberedKey, rememberKey, type Settings } from './settings'
+import { newItem, type Item } from './types'
+import { isMobileDevice } from './vinted'
 
 const path = window.location.pathname.replace(/\/+$/, '') || '/'
+const MOBILE = isMobileDevice()
 
 const SLOTS = {
   top: import.meta.env.VITE_AD_SLOT_TOP as string | undefined,
@@ -18,7 +22,7 @@ export default function App() {
   const [remember, setRemember] = useState(() => rememberedKey() != null)
   const [settings, setSettings] = useState<Settings>(() => {
     const saved = rememberedKey()
-    return saved ? { ...DEFAULT_SETTINGS, ...saved, model: saved.model || DEFAULT_MODELS[saved.provider] } : DEFAULT_SETTINGS
+    return saved ? { ...DEFAULT_SETTINGS, ...saved, model: currentModel(saved.provider, saved.model) } : DEFAULT_SETTINGS
   })
 
   const updateSettings = (s: Settings) => {
@@ -30,7 +34,8 @@ export default function App() {
     setRemember(on)
     rememberKey(on ? settings : null)
   }
-  const [item, setItem] = useState(newItem)
+  const [restored] = useState(() => (MOBILE ? loadMobileDraft() : null))
+  const [item, setItem] = useState<Item>(() => (restored ? { ...newItem(), ...restored, photos: [] } : newItem()))
 
   const hasWork = item.photos.length > 0 || Boolean(item.title || item.description)
 
@@ -41,6 +46,24 @@ export default function App() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [hasWork])
+
+  useEffect(() => {
+    if (MOBILE && (item.title || item.description)) saveMobileDraft(item)
+  }, [item])
+
+  useEffect(() => {
+    takeSharedPhotos()
+      .then((files) => Promise.all(files.map(fileToResizedDataUrl)))
+      .then((urls) => {
+        if (urls.length) setItem((prev) => ({ ...prev, photos: [...prev.photos, ...urls].slice(0, 12) }))
+      })
+      .catch(() => undefined)
+  }, [])
+
+  const reset = () => {
+    clearMobileDraft()
+    setItem(newItem())
+  }
 
   if (path === '/privacy') return <PublicPage kind="privacy" />
   if (path === '/terms') return <PublicPage kind="terms" />
@@ -69,7 +92,12 @@ export default function App() {
             </p>
           </div>
           <AiKeyPanel settings={settings} onChange={updateSettings} remember={remember} onRemember={toggleRemember} />
-          <Generator item={item} onChange={setItem} onReset={() => setItem(newItem())} settings={settings} />
+          {restored && !item.photos.length && (
+            <p className="notice small" role="status">
+              Abbiamo ripreso i testi dell’annuncio che stavi copiando su Vinted. Le foto non vengono conservate: se ti servono, aggiungile di nuovo.
+            </p>
+          )}
+          <Generator item={item} onChange={setItem} onReset={reset} settings={settings} />
           <AdSlot slot={SLOTS.bottom} className="ad-bottom" />
         </main>
         <AdSlot slot={SLOTS.side} className="ad-side" />

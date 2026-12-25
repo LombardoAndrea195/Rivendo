@@ -44,7 +44,7 @@ export default function PublicPage({ kind }: { kind: PageKind }) {
                 <>
                     <p className="eyebrow">RIVENDo / INFORMATIVA</p>
                     <h1>Informativa privacy</h1>
-                    <p className="muted small">Aggiornata il 14 ottobre 2026</p>
+                    <p className="muted small">Aggiornata il 26 dicembre 2026</p>
                     <p>Questa bozza descrive il trattamento dei dati nell’app Rivendo. Prima del lancio il titolare deve verificarla e completare i dati identificativi e i recapiti.</p>
                     <h2>Titolare del trattamento</h2>
                     <p><strong>{legalInfo.operator || '[Nome o ragione sociale da configurare]'}</strong>{legalInfo.vatNumber && `, P. IVA ${legalInfo.vatNumber}`}</p>
@@ -53,6 +53,10 @@ export default function PublicPage({ kind }: { kind: PageKind }) {
                     <h2>Nessun account, nessun archivio</h2>
                     <p>Rivendo non richiede registrazione e non conserva foto, testi, prezzi o chiavi API. Tutto ciò che inserisci resta nella memoria della pagina aperta nel tuo browser e viene cancellato quando la ricarichi o la chiudi. Il titolare non riceve né conserva questi contenuti.</p>
                     <p>Solo se attivi “Ricorda su questo dispositivo”, la chiave API e il fornitore scelto vengono salvati nel local storage del tuo browser, per non doverli reinserire. Restano sul tuo dispositivo, non vengono inviati al sito e li cancelli togliendo la spunta o svuotando i dati del sito nel browser.</p>
+                    <h2>Sul telefono</h2>
+                    <p>Sul telefono, mentre passi dall’app Vinted a Rivendo per copiare i campi, titolo, descrizione e dettagli (mai le foto) restano nella memoria della scheda del browser, così non li perdi se il browser la ricarica. Vengono cancellati quando chiudi la scheda o premi “Nuovo annuncio”. Se installi Rivendo sulla schermata Home e condividi delle foto dalla galleria, queste passano per un istante dalla memoria del browser e vengono cancellate appena la pagina le legge.</p>
+                    <h2>Estensione Rivendo per Vinted</h2>
+                    <p>Se installi l’estensione, l’annuncio che invii a Vinted (testi, prezzo e foto) viene conservato nello spazio dell’estensione sul tuo dispositivo finché non viene inserito nel modulo di Vinted. Quando controlli i tuoi annunci, l’estensione legge dalla scheda di Vinted in cui hai fatto l’accesso solo i tuoi annunci (titolo, prezzo, visite, preferiti) e li conserva sul dispositivo per mostrarti l’andamento. Se usi “Ripubblica”, conserva una copia dell’annuncio con le foto finché non la elimini. Nessuno di questi dati viene inviato al titolare o a terzi. L’estensione non legge password, cookie o codici di accesso.</p>
                     <h2>Funzione AI</h2>
                     <p>Quando premi “Genera annuncio”, fino a quattro foto e le note inserite vengono inviate direttamente dal tuo browser a Google Gemini o a OpenAI, usando la chiave API che hai inserito tu. Il prezzo di acquisto non viene inviato. Per quei dati si applicano le condizioni e l’informativa del fornitore scelto.</p>
                     <h2>Hosting</h2>
@@ -71,7 +75,7 @@ export default function PublicPage({ kind }: { kind: PageKind }) {
                     <h2>Funzioni AI e stime</h2>
                     <p>Testi, classificazioni e stime sono generati automaticamente e possono essere inesatti o incompleti. Non costituiscono valutazioni professionali né garanzie di vendita o di prezzo. Verifica sempre descrizioni, condizioni e prezzi prima di pubblicarli. L’uso della tua chiave API e i relativi costi sono a tuo carico.</p>
                     <h2>Servizi di terzi</h2>
-                    <p>Vinted, Google Gemini e OpenAI sono servizi indipendenti con condizioni proprie. Rivendo non è affiliata a tali servizi e non pubblica automaticamente gli annunci. Non inserire dati personali di terzi nelle foto o nei testi senza averne titolo.</p>
+                    <p>Vinted, Google Gemini e OpenAI sono servizi indipendenti con condizioni proprie. Rivendo non è affiliata a tali servizi e non pubblica automaticamente gli annunci. L’estensione Rivendo per Vinted agisce solo quando lo chiedi tu: il rispetto dei termini di Vinted, compresi i limiti alla ripubblicazione degli articoli, resta a tuo carico. Non inserire dati personali di terzi nelle foto o nei testi senza averne titolo.</p>
                     <h2>Disponibilità</h2>
                     <p>Il servizio è fornito gratuitamente, così com’è. Poiché nulla viene salvato, copia il tuo annuncio prima di chiudere o ricaricare la pagina.</p>
                     <h2>Titolare e assistenza</h2>

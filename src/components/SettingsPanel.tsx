@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DEFAULT_MODELS, MODEL_OPTIONS, fetchModels, type AiProvider, type Settings } from '../settings'
+import { DEFAULT_MODELS, MODEL_OPTIONS, fetchModels, isFreeModel, type AiProvider, type Settings } from '../settings'
 
 const KEY_LINKS: Record<AiProvider, { label: string; url: string }> = {
   gemini: { label: 'Google AI Studio (gratuito)', url: 'https://aistudio.google.com/apikey' },
@@ -71,8 +71,11 @@ function ModelPicker({ settings, onChange }: Props) {
 
   const fetchedIds = fetched?.provider === settings.provider ? fetched.ids : []
   const extra = [...new Set([...fetchedIds, ...(custom ? [] : [settings.model])])].filter((id) => id && !curated.some((m) => m.id === id))
+  const extraFree = extra.filter((id) => isFreeModel(settings.provider, id))
+  const extraPaid = extra.filter((id) => !isFreeModel(settings.provider, id))
+  const gemini = settings.provider === 'gemini'
   const showCustom = custom
-  const note = curated.find((m) => m.id === settings.model)?.note
+  const note = curated.find((m) => m.id === settings.model)?.note ?? (gemini ? (isFreeModel('gemini', settings.model) ? 'Gratis' : 'Probabilmente a pagamento') : undefined)
 
   const load = async () => {
     setLoading(true)
@@ -103,21 +106,56 @@ function ModelPicker({ settings, onChange }: Props) {
               if (v !== CUSTOM) onChange({ ...settings, model: v })
             }}
           >
-            <optgroup label="Consigliati">
-              {curated.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </optgroup>
-            {extra.length > 0 && (
-              <optgroup label={fetchedIds.length ? "Altri disponibili con la tua chiave" : "Altri"}>
-                {extra.map((id) => (
-                  <option key={id} value={id}>
-                    {id}
-                  </option>
-                ))}
-              </optgroup>
+            {gemini ? (
+              <>
+                <optgroup label="Gratis con il piano gratuito di Google">
+                  {curated.filter((m) => m.free).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </optgroup>
+                {extraFree.length > 0 && (
+                  <optgroup label="Altri gratuiti con la tua chiave">
+                    {extraFree.map((id) => (
+                      <option key={id} value={id}>
+                        {id}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label="A pagamento (serve la fatturazione attiva)">
+                  {curated.filter((m) => !m.free).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                  {extraPaid.map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </optgroup>
+              </>
+            ) : (
+              <>
+                <optgroup label="Consigliati (OpenAI non ha un piano gratuito)">
+                  {curated.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </optgroup>
+                {extra.length > 0 && (
+                  <optgroup label={fetchedIds.length ? 'Altri disponibili con la tua chiave' : 'Altri'}>
+                    {extra.map((id) => (
+                      <option key={id} value={id}>
+                        {id}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </>
             )}
             <option value={CUSTOM}>Altro: scrivi il nome…</option>
           </select>
@@ -134,6 +172,15 @@ function ModelPicker({ settings, onChange }: Props) {
           onChange={(e) => onChange({ ...settings, model: e.target.value.trim() })}
           placeholder={DEFAULT_MODELS[settings.provider]}
         />
+      )}
+      {gemini && !showCustom && (
+        <p className="muted small">
+          Nel piano gratuito ogni modello ha il suo limite giornaliero, che si azzera alle 9:00. Quando uno finisce, Rivendo passa da solo al successivo modello gratuito. I tuoi limiti sono su{' '}
+          <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noreferrer">
+            Google AI Studio ↗
+          </a>
+          .
+        </p>
       )}
       {error && (
         <p className="error small" role="alert">
