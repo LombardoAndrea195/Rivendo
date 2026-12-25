@@ -22,6 +22,8 @@
 		5F8DD86030875D82006C7217 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 5F8DD85B30875D82006C7217 /* README.md */; };
 		5F8DD86130875D82006C7217 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 5F8DD85C30875D82006C7217 /* manifest.json */; };
 		5F8DD86230875D82006C7217 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 5F8DD85D30875D82006C7217 /* content.js */; };
+		5F8DD86430875D82006C7217 /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 5F8DD86330875D82006C7217 /* bridge.js */; };
+		5F8DD86630875D82006C7217 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 5F8DD86530875D82006C7217 /* icons */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +72,8 @@
 		5F8DD85B30875D82006C7217 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = README.md; path = Resources/README.md; sourceTree = "<group>"; };
 		5F8DD85C30875D82006C7217 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = Resources/manifest.json; sourceTree = "<group>"; };
 		5F8DD85D30875D82006C7217 /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = content.js; path = Resources/content.js; sourceTree = "<group>"; };
+		5F8DD86330875D82006C7217 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = bridge.js; path = Resources/bridge.js; sourceTree = "<group>"; };
+		5F8DD86530875D82006C7217 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = Resources/icons; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -153,6 +157,8 @@
 				5F8DD85B30875D82006C7217 /* README.md */,
 				5F8DD85C30875D82006C7217 /* manifest.json */,
 				5F8DD85D30875D82006C7217 /* content.js */,
+				5F8DD86330875D82006C7217 /* bridge.js */,
+				5F8DD86530875D82006C7217 /* icons */,
 			);
 			name = Resources;
 			path = "Rivendo per Vinted Extension";
@@ -257,6 +263,8 @@
 				5F8DD85E30875D82006C7217 /* popup.js in Resources */,
 				5F8DD85F30875D82006C7217 /* popup.html in Resources */,
 				5F8DD86230875D82006C7217 /* content.js in Resources */,
+				5F8DD86430875D82006C7217 /* bridge.js in Resources */,
+				5F8DD86630875D82006C7217 /* icons in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

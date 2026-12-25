@@ -1,12 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Rivendo per Vinted",
-  "version": "0.1.0",
-  "description": "Compila l'annuncio Vinted con i dati preparati da Rivendo. Non pubblica mai automaticamente.",
-  "permissions": ["clipboardRead", "activeTab"],
+  "version": "0.2.0",
+  "description": "Porta su Vinted gli annunci preparati con Rivendo, foto comprese, e ti aiuta a rinfrescare quelli fermi. Non pubblica mai da solo.",
+  "permissions": ["storage", "unlimitedStorage", "activeTab"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
-    "default_title": "Compila Vinted con Rivendo",
-    "default_popup": "popup.html"
+    "default_title": "Rivendo per Vinted",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "host_permissions": ["https://www.vinted.it/*", "https://www.vinted.com/*"],
   "content_scripts": [
@@ -14,6 +24,20 @@
       "matches": ["https://www.vinted.it/*", "https://www.vinted.com/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://rivendo.onrender.com/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
     }
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rivendo-vinted@rivendo.app",
+      "strict_min_version": "128.0"
+    },
+    "gecko_android": {
+      "strict_min_version": "128.0"
+    }
+  }
 }

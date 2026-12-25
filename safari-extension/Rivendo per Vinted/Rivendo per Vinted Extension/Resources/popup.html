@@ -5,19 +5,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Rivendo per Vinted</title>
     <style>
-      body { width: 280px; margin: 0; padding: 16px; color: #1d1c1a; font: 14px/1.45 system-ui, sans-serif; }
-      h1 { margin: 0 0 8px; font-size: 16px; }
-      p { margin: 0 0 12px; color: #5f5b54; }
-      button { width: 100%; border: 0; border-radius: 8px; padding: 10px 12px; background: #1f6f50; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
-      #status { margin-top: 10px; min-height: 20px; font-size: 12px; }
-      .error { color: #b4382f; }
+      :root { color-scheme: light; --green: #1f6f50; --ink: #1d1c1a; --muted: #6b665e; --line: #e6e2da; --bg: #f7f6f3; --red: #b4382f; }
+      * { box-sizing: border-box; }
+      body { width: 380px; margin: 0; padding: 14px; color: var(--ink); background: #fff; font: 14px/1.45 system-ui, -apple-system, sans-serif; }
+      @media (pointer: coarse) { body { width: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); font-size: 15px; } }
+      h1 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+      h1 img { width: 22px; height: 22px; border-radius: 6px; }
+      h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+      section { border-top: 1px solid var(--line); padding: 12px 0; }
+      .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      p { margin: 0 0 8px; }
+      .muted { color: var(--muted); }
+      .small { font-size: 12px; }
+      button { border: 0; border-radius: 8px; padding: 9px 12px; background: var(--green); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+      button.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+      button.danger { background: var(--red); }
+      button.sm { padding: 6px 9px; font-size: 12px; }
+      button:disabled { opacity: .5; cursor: default; }
+      .wide { width: 100%; }
+      .status { min-height: 18px; font-size: 12px; margin-top: 6px; }
+      .error { color: var(--red); }
+      .card { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+      .card:last-child { border-bottom: 0; }
+      .card img { width: 48px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--bg); flex: none; }
+      .card-body { min-width: 0; flex: 1; }
+      .card-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+      .badge { display: inline-block; padding: 1px 6px; border-radius: 99px; background: #fbeee0; color: #8a4b0f; font-size: 11px; font-weight: 600; margin-left: 4px; }
+      .warn { padding: 8px 10px; border-radius: 8px; background: #fdf3f2; border: 1px solid #f1c9c4; font-size: 12px; margin-top: 6px; }
+      .list { max-height: 360px; overflow: auto; }
+      @media (pointer: coarse) { .list { max-height: none; } }
+      label.toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
     </style>
   </head>
   <body>
-    <h1>Rivendo per Vinted</h1>
-    <p>Apri la pagina “Vendi” di Vinted, poi premi il pulsante per compilare l’annuncio che hai appena preparato.</p>
-    <button id="fill">Compila l’annuncio</button>
-    <div id="status" role="status"></div>
+    <h1><img src="icons/icon-32.png" alt="" /> Rivendo per Vinted</h1>
+
+    <section id="transfer">
+      <div class="head"><h2>Annuncio da Rivendo</h2></div>
+      <div id="transfer-body"></div>
+      <div id="transfer-status" class="status" role="status"></div>
+    </section>
+
+    <section id="wardrobe">
+      <div class="head">
+        <h2>I miei annunci</h2>
+        <button id="scan" class="ghost sm">Aggiorna</button>
+      </div>
+      <p class="muted small" id="scan-info">Apri Vinted con il tuo account e premi Aggiorna: Rivendo legge solo i tuoi annunci, una volta, quando lo chiedi tu.</p>
+      <label class="toggle"><input type="checkbox" id="show-all" /> Mostra anche quelli che vanno bene</label>
+      <div id="items" class="list"></div>
+      <div id="scan-status" class="status" role="status"></div>
+      <p class="muted small">Ribassare mantiene visite e preferiti ed è sempre consentito. La ripubblicazione è limitata a 2 al giorno e una ogni 30 giorni per articolo, perché i termini di Vinted vietano di eliminare e ripubblicare lo stesso articolo più volte o in blocco.</p>
+    </section>
+
+    <section id="backups" hidden>
+      <div class="head"><h2>Copie salvate</h2></div>
+      <p class="muted small">Copie degli annunci che hai ripubblicato. Eliminale quando la nuova versione è online.</p>
+      <div id="backup-list"></div>
+    </section>
+
     <script src="popup.js"></script>
   </body>
 </html>
