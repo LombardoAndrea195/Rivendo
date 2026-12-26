@@ -136,7 +136,7 @@ const itemCard = (item, origin) => {
       ),
       el('div', { class: 'small' }, eur(item.price), item.stale ? el('span', { class: 'badge' }, 'fermo') : null),
       el('div', { class: 'muted small' }, stats.join(' · ')),
-      !item.canRelist && item.relistReason && item.stale ? el('div', { class: 'muted small' }, `Ripubblica: ${item.relistReason}`) : null,
+      !item.canRelist && item.relistReason ? el('div', { class: 'muted small' }, `Ripubblica: ${item.relistReason}`) : null,
       item.lastPriceDropDays != null ? el('div', { class: 'muted small' }, item.lastPriceDropDays === 0 ? 'Ribassato oggi' : `Ultimo ribasso ${ageText(item.lastPriceDropDays)} fa`) : null,
       actions,
       confirmBox,

@@ -458,10 +458,10 @@
     const now = Date.now()
     const recent = history.relists.filter((r) => now - r.at < DAY)
     const sameItem = history.relists.find((r) => r.key === key && now - r.at < RULES.relistEveryDays * DAY)
-    if (ageDays < RULES.relistMinAgeDays) return { canRelist: false, relistReason: `Possibile dopo ${RULES.relistMinAgeDays} giorni online.` }
-    if (favourites > RULES.maxFavouritesForRelist) return { canRelist: false, relistReason: 'Ha già dei preferiti: conviene ribassare, non ripubblicare.' }
-    if (sameItem) return { canRelist: false, relistReason: `Già ripubblicato negli ultimi ${RULES.relistEveryDays} giorni.` }
-    if (recent.length >= RULES.relistsPerDay) return { canRelist: false, relistReason: `Limite di ${RULES.relistsPerDay} ripubblicazioni al giorno raggiunto.` }
+    if (ageDays < RULES.relistMinAgeDays) return { canRelist: false, relistReason: `possibile tra ${RULES.relistMinAgeDays - ageDays} giorni (serve essere online da almeno ${RULES.relistMinAgeDays}).` }
+    if (favourites > RULES.maxFavouritesForRelist) return { canRelist: false, relistReason: 'ha già dei preferiti, conviene ribassare invece di ripubblicare.' }
+    if (sameItem) return { canRelist: false, relistReason: `già ripubblicato negli ultimi ${RULES.relistEveryDays} giorni.` }
+    if (recent.length >= RULES.relistsPerDay) return { canRelist: false, relistReason: `raggiunto il limite di ${RULES.relistsPerDay} ripubblicazioni al giorno.` }
     return { canRelist: true, relistReason: '' }
   }
 
